@@ -20,7 +20,7 @@ A Python script to visualize global COVID-19 data for selected countries using i
 1. **Clone the repository:**
    ```bash
    git clone https://github.com/architectPhilemon/covid_tracker.py.git
-   cd covid_tracker
+   cd covid_tracker.py
    ```
 
 2. **Install dependencies:**
