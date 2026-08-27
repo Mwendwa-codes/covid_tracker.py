@@ -12,7 +12,7 @@ data = pd.read_csv(StringIO(response.text))
 print("Data fetched and loaded.")
 
 # Countries to visualize
-countries = ['United States', 'India', 'Brazil', 'Kenya']
+countries = ['United States', 'India', 'Brazil', 'Kenya','China','Italy','United Kingdom']
 filtered = data[data['location'].isin(countries)]
 filtered['date'] = pd.to_datetime(filtered['date'])
 
