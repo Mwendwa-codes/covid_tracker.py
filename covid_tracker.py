@@ -1,53 +1,27 @@
-
 import pandas as pd
 import plotly.express as px
-import requests
-from io import StringIO
+import streamlit as st
 
-# Load global COVID-19 data from Our World in Data
-url = "https://covid.ourworldindata.org/data/owid-covid-data.csv"
-print("Fetching data from Our World in Data...")
-response = requests.get(url)
-data = pd.read_csv(StringIO(response.text))
-print("Data fetched and loaded.")
+URL = "https://covid.ourworldindata.org/data/owid-covid-data.csv"
+COUNTRIES = ["United States", "India", "Brazil", "Kenya", "China", "Italy", "United Kingdom"]
 
-# Countries to visualize
-countries = ['United States', 'India', 'Brazil', 'Kenya','China','Italy','United Kingdom']
-filtered = data[data['location'].isin(countries)]
-filtered['date'] = pd.to_datetime(filtered['date'])
+@st.cache_data(ttl=86400)  # download at most once a day
+def load_data():
+    cols = ["location", "date", "new_cases", "total_deaths", "people_fully_vaccinated"]
+    return pd.read_csv(URL, usecols=cols, parse_dates=["date"])
 
-# Line chart: Daily new cases
-fig1 = px.line(
-    filtered,
-    x='date',
-    y='new_cases',
-    color='location',
-    title='📊 Daily New COVID-19 Cases',
-    labels={'date': 'Date', 'new_cases': 'New Cases'},
-    template='plotly_dark'
-)
-fig1.show()
+st.set_page_config(page_title="COVID-19 Tracker", layout="wide")
+st.title("COVID-19 Tracker")
 
-# Line chart: Cumulative deaths
-fig2 = px.line(
-    filtered,
-    x='date',
-    y='total_deaths',
-    color='location',
-    title='💀 Cumulative COVID-19 Deaths',
-    labels={'date': 'Date', 'total_deaths': 'Total Deaths'},
-    template='plotly_dark'
-)
-fig2.show()
+data = load_data()
+selected = st.multiselect("Countries", sorted(data["location"].unique()), default=COUNTRIES)
+filtered = data[data["location"].isin(selected)]
 
-# Line chart: Fully vaccinated people
-fig3 = px.line(
-    filtered,
-    x='date',
-    y='people_fully_vaccinated',
-    color='location',
-    title='💉 People Fully Vaccinated Over Time',
-    labels={'date': 'Date', 'people_fully_vaccinated': 'Fully Vaccinated'},
-    template='plotly_dark'
-)
-fig3.show()
+charts = {
+    "new_cases": "Daily New Cases",
+    "total_deaths": "Cumulative Deaths",
+    "people_fully_vaccinated": "People Fully Vaccinated",
+}
+for column, title in charts.items():
+    fig = px.line(filtered.dropna(subset=[column]), x="date", y=column, color="location", title=title)
+    st.plotly_chart(fig)
