@@ -15,7 +15,7 @@ def load_data():
 
 st.set_page_config(page_title="COVID-19 Tracker", layout="wide")
 st.title("COVID-19 Tracker")
-
+st.caption("Historical data from Our World in Data. Reporting varies by country and many stopped updating.")
 data = load_data()
 selected = st.multiselect("Countries", sorted(data["location"].unique()), default=COUNTRIES)
 filtered = data[data["location"].isin(selected)]
