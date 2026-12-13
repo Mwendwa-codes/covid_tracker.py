@@ -2,13 +2,16 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-URL = "https://covid.ourworldindata.org/data/owid-covid-data.csv"
+URL = "https://catalog.ourworldindata.org/garden/covid/latest/compact/compact.csv"
 COUNTRIES = ["United States", "India", "Brazil", "Kenya", "China", "Italy", "United Kingdom"]
 
 @st.cache_data(ttl=86400)  # download at most once a day
 def load_data():
-    cols = ["location", "date", "new_cases", "total_deaths", "people_fully_vaccinated"]
-    return pd.read_csv(URL, usecols=cols, parse_dates=["date"])
+    cols = ["country", "location", "date", "new_cases", "total_deaths", "people_fully_vaccinated"]
+    data = pd.read_csv(URL, usecols=lambda c: c in cols)
+    data = data.rename(columns={"country": "location"})
+    data["date"] = pd.to_datetime(data["date"])
+    return data
 
 st.set_page_config(page_title="COVID-19 Tracker", layout="wide")
 st.title("COVID-19 Tracker")
